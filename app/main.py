@@ -17,7 +17,7 @@ GRAPH_API = "https://api.semanticscholar.org/graph/v1"
 RECOMMENDATIONS_API = "https://api.semanticscholar.org/recommendations/v1"
 SEMANTIC_SCHOLAR_API_KEY = os.getenv("SEMANTIC_SCHOLAR_API_KEY")
 PLUGIN_API_KEY = os.getenv("PLUGIN_API_KEY")
-MCP_AUTH_TOKEN = os.getenv("MCP_AUTH_TOKEN") or PLUGIN_API_KEY
+MCP_AUTH_TOKEN = os.getenv("MCP_AUTH_TOKEN")
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
 security = HTTPBearer(auto_error=False)
 
