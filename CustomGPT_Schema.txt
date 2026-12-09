@@ -1,0 +1,344 @@
+openapi: 3.1.0
+info:
+  title: Semantic Scholar Full Research API
+  version: 2.0.0
+  description: |
+    Debugged OpenAPI spec for Semantic Scholar Custom GPT Actions.
+    Covers all 16 official tools:
+    - paper relevance search (also returns snippets with fields=snippets)
+    - paper bulk search
+    - paper title search (exact match)
+    - paper details
+    - paper batch details
+    - paper authors
+    - paper citations
+    - paper references
+    - paper autocomplete
+    - author search
+    - author details
+    - author papers
+    - author batch details
+    - paper recommendations (single & multi in one call)
+
+    All paths point to the real Semantic Scholar REST API.
+
+servers:
+  - url: https://api.semanticscholar.org
+    description: Semantic Scholar API (graph + recommendations)
+
+security:
+  - ApiKeyAuth: []
+
+components:
+  schemas: {}
+  securitySchemes:
+    ApiKeyAuth:
+      type: apiKey
+      in: header
+      name: x-api-key
+
+paths:
+  # ------------------------------------------------------------------
+  # Paper
+  # ------------------------------------------------------------------
+  /graph/v1/paper/search:
+    get:
+      operationId: paperRelevanceSearch
+      summary: paper_relevance_search (also snippet_search with fields=snippets)
+      description: >
+        AI‑powered relevance search. To get matching text snippets, set
+        `fields` to include `snippets` (e.g. fields=title,snippets).
+        Supports all standard filters.
+      parameters:
+        - name: query
+          in: query
+          required: true
+          schema:
+            type: string
+        - name: limit
+          in: query
+          schema:
+            type: integer
+            default: 10
+        - name: offset
+          in: query
+          schema:
+            type: integer
+            default: 0
+        - name: fields
+          in: query
+          schema:
+            type: string
+            default: title,authors,year,abstract,citationCount,url
+      responses:
+        "200":
+          description: Success
+
+  /graph/v1/paper/search/bulk:
+    get:
+      operationId: paperBulkSearch
+      summary: paper_bulk_search
+      parameters:
+        - name: query
+          in: query
+          required: true
+          schema:
+            type: string
+        - name: fields
+          in: query
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Success
+
+  /graph/v1/paper/search/title:
+    get:
+      operationId: paperTitleSearch
+      summary: paper_title_search
+      parameters:
+        - name: query
+          in: query
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Success
+
+  /graph/v1/paper/{paperId}:
+    get:
+      operationId: paperDetails
+      summary: paper_details
+      parameters:
+        - name: paperId
+          in: path
+          required: true
+          schema:
+            type: string
+        - name: fields
+          in: query
+          schema:
+            type: string
+            default: title,authors,year,abstract,citationCount,referenceCount,url
+      responses:
+        "200":
+          description: Success
+
+  /graph/v1/paper/batch:
+    post:
+      operationId: paperBatchDetails
+      summary: paper_batch_details
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                ids:
+                  type: array
+                  items:
+                    type: string
+      responses:
+        "200":
+          description: Success
+
+  /graph/v1/paper/{paperId}/authors:
+    get:
+      operationId: paperAuthors
+      summary: paper_authors
+      parameters:
+        - name: paperId
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Success
+
+  /graph/v1/paper/{paperId}/citations:
+    get:
+      operationId: paperCitations
+      summary: paper_citations
+      parameters:
+        - name: paperId
+          in: path
+          required: true
+          schema:
+            type: string
+        - name: limit
+          in: query
+          schema:
+            type: integer
+            default: 10
+      responses:
+        "200":
+          description: Success
+
+  /graph/v1/paper/{paperId}/references:
+    get:
+      operationId: paperReferences
+      summary: paper_references
+      parameters:
+        - name: paperId
+          in: path
+          required: true
+          schema:
+            type: string
+        - name: limit
+          in: query
+          schema:
+            type: integer
+            default: 10
+      responses:
+        "200":
+          description: Success
+
+  /graph/v1/paper/autocomplete:
+    get:
+      operationId: paperAutocomplete
+      summary: paper_autocomplete
+      parameters:
+        - name: query
+          in: query
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Success
+
+  # ------------------------------------------------------------------
+  # Authors
+  # ------------------------------------------------------------------
+  /graph/v1/author/search:
+    get:
+      operationId: authorSearch
+      summary: author_search
+      parameters:
+        - name: query
+          in: query
+          required: true
+          schema:
+            type: string
+        - name: limit
+          in: query
+          schema:
+            type: integer
+            default: 10
+      responses:
+        "200":
+          description: Success
+
+  /graph/v1/author/{authorId}:
+    get:
+      operationId: authorDetails
+      summary: author_details
+      parameters:
+        - name: authorId
+          in: path
+          required: true
+          schema:
+            type: string
+        - name: fields
+          in: query
+          schema:
+            type: string
+            default: name,paperCount,citationCount,hIndex,homepage
+      responses:
+        "200":
+          description: Success
+
+  /graph/v1/author/{authorId}/papers:
+    get:
+      operationId: authorPapers
+      summary: author_papers
+      parameters:
+        - name: authorId
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Success
+
+  /graph/v1/author/batch:
+    post:
+      operationId: authorBatchDetails
+      summary: author_batch_details
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                ids:
+                  type: array
+                  items:
+                    type: string
+      responses:
+        "200":
+          description: Success
+
+  # ------------------------------------------------------------------
+  # Recommendations (single & multi combined)
+  # ------------------------------------------------------------------
+  /recommendations/v1/papers:
+    post:
+      operationId: paperRecommendations
+      summary: get_paper_recommendations (single or multi)
+      description: >
+        Returns paper recommendations. For a **single seed paper**, provide
+        `positivePaperId` (string). For **multiple seed papers**, provide
+        `positivePaperIds` (array). Optionally add `negativePaperIds` or
+        `negativePaperId` to exclude topics.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                positivePaperId:
+                  type: string
+                positivePaperIds:
+                  type: array
+                  items:
+                    type: string
+                negativePaperIds:
+                  type: array
+                  items:
+                    type: string
+                negativePaperId:
+                  type: string
+                limit:
+                  type: integer
+                  default: 10
+                fields:
+                  type: string
+      responses:
+        "200":
+          description: Success
+          
+          
+ https://www.semanticscholar.org/topic/Privacy-policy/90882
+ 
+Name	Method	Path	Test
+paperRelevanceSearch	get	/graph/v1/paper/search	
+paperBulkSearch	get	/graph/v1/paper/search/bulk	
+paperTitleSearch	get	/graph/v1/paper/search/title	
+paperDetails	get	/graph/v1/paper/{paperId}	
+paperBatchDetails	post	/graph/v1/paper/batch	
+paperAuthors	get	/graph/v1/paper/{paperId}/authors	
+paperCitations	get	/graph/v1/paper/{paperId}/citations	
+paperReferences	get	/graph/v1/paper/{paperId}/references	
+paperAutocomplete	get	/graph/v1/paper/autocomplete	
+authorSearch	get	/graph/v1/author/search	
+authorDetails	get	/graph/v1/author/{authorId}	
+authorPapers	get	/graph/v1/author/{authorId}/papers	
+authorBatchDetails	post	/graph/v1/author/batch	
+paperRecommendations	post	/recommendations/v1/papers	

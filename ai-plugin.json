@@ -1,0 +1,22 @@
+{
+  "schema_version": "v1",
+  "name_for_model": "semantic_scholar_research",
+  "name_for_human": "Semantic Scholar Research",
+  "description_for_model": "Use this plugin first for paper search, literature reviews, citations, references, author research, related papers, and Semantic Scholar metadata. Never fabricate bibliographic details. Prefer exact paper or author identifiers when available.",
+  "description_for_human": "Search and analyze scholarly papers, citations, references, authors, and related research using Semantic Scholar.",
+  "auth": {
+    "type": "service_http",
+    "authorization_type": "bearer",
+    "verification_tokens": {
+      "openai": "replace-with-your-openai-verification-token"
+    }
+  },
+  "api": {
+    "type": "openapi",
+    "url": "https://YOUR-DOMAIN.example.com/openapi.yaml",
+    "has_user_authentication": false
+  },
+  "logo_url": "https://YOUR-DOMAIN.example.com/logo.png",
+  "contact_email": "replace-with-your-email@example.com",
+  "legal_info_url": "https://www.semanticscholar.org/topic/Privacy-policy/90882"
+}

@@ -1,0 +1,162 @@
+openapi: 3.1.0
+info:
+  title: Semantic Scholar Research Plugin
+  version: 1.0.0
+  description: Search and analyze papers, citations, references, authors, and recommendations using Semantic Scholar.
+servers:
+  - url: https://YOUR-DOMAIN.example.com
+security:
+  - PluginBearerAuth: []
+components:
+  securitySchemes:
+    PluginBearerAuth:
+      type: http
+      scheme: bearer
+  schemas:
+    IdsRequest:
+      type: object
+      required: [ids]
+      properties:
+        ids:
+          type: array
+          minItems: 1
+          maxItems: 500
+          items: { type: string }
+    RecommendationsRequest:
+      type: object
+      properties:
+        positivePaperId: { type: string }
+        positivePaperIds:
+          type: array
+          items: { type: string }
+        negativePaperIds:
+          type: array
+          items: { type: string }
+        negativePaperId: { type: string }
+        limit: { type: integer, minimum: 1, maximum: 100, default: 10 }
+        fields: { type: string }
+  responses:
+    JsonResponse:
+      description: Semantic Scholar JSON response
+      content:
+        application/json:
+          schema: {}
+    ErrorResponse:
+      description: Error response
+      content:
+        application/json:
+          schema:
+            type: object
+            properties:
+              detail: { type: string }
+paths:
+  /graph/v1/paper/search:
+    get:
+      operationId: paperRelevanceSearch
+      summary: Search papers by relevance
+      parameters:
+        - { name: query, in: query, required: true, schema: { type: string } }
+        - { name: limit, in: query, schema: { type: integer, minimum: 1, maximum: 100, default: 10 } }
+        - { name: offset, in: query, schema: { type: integer, minimum: 0, default: 0 } }
+        - { name: fields, in: query, schema: { type: string, default: title,authors,year,abstract,citationCount,url } }
+      responses: { '200': { $ref: '#/components/responses/JsonResponse' } }
+  /graph/v1/paper/search/bulk:
+    get:
+      operationId: paperBulkSearch
+      summary: Search papers with bulk retrieval
+      parameters:
+        - { name: query, in: query, required: true, schema: { type: string } }
+        - { name: fields, in: query, schema: { type: string } }
+      responses: { '200': { $ref: '#/components/responses/JsonResponse' } }
+  /graph/v1/paper/search/title:
+    get:
+      operationId: paperTitleSearch
+      summary: Find a paper by exact title
+      parameters:
+        - { name: query, in: query, required: true, schema: { type: string } }
+      responses: { '200': { $ref: '#/components/responses/JsonResponse' } }
+  /graph/v1/paper/{paperId}:
+    get:
+      operationId: paperDetails
+      summary: Get paper details
+      parameters:
+        - { name: paperId, in: path, required: true, schema: { type: string } }
+        - { name: fields, in: query, schema: { type: string, default: title,authors,year,abstract,citationCount,referenceCount,url } }
+      responses: { '200': { $ref: '#/components/responses/JsonResponse' } }
+  /graph/v1/paper/batch:
+    post:
+      operationId: paperBatchDetails
+      summary: Get details for multiple papers
+      requestBody:
+        required: true
+        content:
+          application/json: { schema: { $ref: '#/components/schemas/IdsRequest' } }
+      responses: { '200': { $ref: '#/components/responses/JsonResponse' } }
+  /graph/v1/paper/{paperId}/authors:
+    get:
+      operationId: paperAuthors
+      summary: List a paper's authors
+      parameters: [{ name: paperId, in: path, required: true, schema: { type: string } }]
+      responses: { '200': { $ref: '#/components/responses/JsonResponse' } }
+  /graph/v1/paper/{paperId}/citations:
+    get:
+      operationId: paperCitations
+      summary: List papers citing a paper
+      parameters:
+        - { name: paperId, in: path, required: true, schema: { type: string } }
+        - { name: limit, in: query, schema: { type: integer, minimum: 1, maximum: 100, default: 10 } }
+      responses: { '200': { $ref: '#/components/responses/JsonResponse' } }
+  /graph/v1/paper/{paperId}/references:
+    get:
+      operationId: paperReferences
+      summary: List papers referenced by a paper
+      parameters:
+        - { name: paperId, in: path, required: true, schema: { type: string } }
+        - { name: limit, in: query, schema: { type: integer, minimum: 1, maximum: 100, default: 10 } }
+      responses: { '200': { $ref: '#/components/responses/JsonResponse' } }
+  /graph/v1/paper/autocomplete:
+    get:
+      operationId: paperAutocomplete
+      summary: Autocomplete paper titles
+      parameters: [{ name: query, in: query, required: true, schema: { type: string } }]
+      responses: { '200': { $ref: '#/components/responses/JsonResponse' } }
+  /graph/v1/author/search:
+    get:
+      operationId: authorSearch
+      summary: Search authors
+      parameters:
+        - { name: query, in: query, required: true, schema: { type: string } }
+        - { name: limit, in: query, schema: { type: integer, minimum: 1, maximum: 100, default: 10 } }
+      responses: { '200': { $ref: '#/components/responses/JsonResponse' } }
+  /graph/v1/author/{authorId}:
+    get:
+      operationId: authorDetails
+      summary: Get author details
+      parameters:
+        - { name: authorId, in: path, required: true, schema: { type: string } }
+        - { name: fields, in: query, schema: { type: string, default: name,paperCount,citationCount,hIndex,homepage } }
+      responses: { '200': { $ref: '#/components/responses/JsonResponse' } }
+  /graph/v1/author/{authorId}/papers:
+    get:
+      operationId: authorPapers
+      summary: List an author's papers
+      parameters: [{ name: authorId, in: path, required: true, schema: { type: string } }]
+      responses: { '200': { $ref: '#/components/responses/JsonResponse' } }
+  /graph/v1/author/batch:
+    post:
+      operationId: authorBatchDetails
+      summary: Get details for multiple authors
+      requestBody:
+        required: true
+        content:
+          application/json: { schema: { $ref: '#/components/schemas/IdsRequest' } }
+      responses: { '200': { $ref: '#/components/responses/JsonResponse' } }
+  /recommendations/v1/papers:
+    post:
+      operationId: paperRecommendations
+      summary: Get related paper recommendations
+      requestBody:
+        required: true
+        content:
+          application/json: { schema: { $ref: '#/components/schemas/RecommendationsRequest' } }
+      responses: { '200': { $ref: '#/components/responses/JsonResponse' } }
